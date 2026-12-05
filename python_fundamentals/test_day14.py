@@ -6,6 +6,7 @@ with tempfile.TemporaryDirectory() as d:
     with open(p, "w", encoding="utf-8") as f:
         f.write("ana,90\n\nbob, 75\nbad line\ncara,x\ndan,60,extra\n")
     scores, bad = load_scores(p)
+    
     assert scores == {"ana": 90, "bob": 75}
     # TODO: bad holds teh three malformed lines, in file order
 
