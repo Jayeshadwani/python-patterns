@@ -1,4 +1,17 @@
 import copy
+import threading
+import multiprocessing
+
+
+def run_processes(n):
+    p1 = multiprocessing.Process(target=cpu_task, args=(n,))
+    p2 = multiprocessing.Process(target=cpu_task, args=(n,))
+    start = time.perf_counter()
+    p1.start()
+    p2.start()
+    p1.join()
+    p2.join()
+    return time.perf_counter() - start
 
 
 def shallow(nested):
@@ -41,7 +54,38 @@ def count_unique_objects(items):
     return c
 
 
+import time
+import threading
+
+
+def cpu_task(n):
+    total = 0
+    for i in range(n):
+        total += i
+
+
+def run_sequential(n):
+    start = time.perf_counter()
+    cpu_task(n)
+    cpu_task(n)
+    return time.perf_counter() - start
+
+
+def run_threaded(n):
+    t1 = threading.Thread(target=cpu_task, args=(n,))
+    t2 = threading.Thread(target=cpu_task, args=(n,))
+    start = time.perf_counter()
+    t1.start()
+    t2.start()
+    t1.join()
+    t2.join()
+    return time.perf_counter() - start
+
+
+N = 20_000_000
+
+
 if __name__ == "__main__":
-    a = {}
-    x, y, z = {}, a, a
-    count_unique_objects([x, y, z])
+    # print("sequential:", run_sequential(N))
+    # print("threaded:  ", run_threaded(N))
+    print("processes: ", run_processes(N))
